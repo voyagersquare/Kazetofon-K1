@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="hr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kazetofon-K1 — Stereo Cassette Deck</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <div class="app-shell" id="appShell">
+      <!-- Subtle top-right controls (fade out cleanly when idle) -->
+      <div class="floating-bar">
+        <button class="pill-btn" id="btnOpenFiles" title="Otvori audio datoteke (MP3, FLAC, WAV, OGG, WMA, M4A, OPUS, M3U...)">
+          + Otvori Audio
+        </button>
+        <button class="pill-btn" id="btnDemoTape" title="Učitaj 2-stranu demo kazetu (Side A / Side B)">
+          Demo Kazeta
+        </button>
+        <button class="pill-btn" id="btnToggleRack" title="Otvori ladicu: Kazete, Ekvilajzer i REC (L)">
+          Kazete / EQ
+        </button>
+        <button class="pill-btn active" id="btnFoley" title="Mehanički zvukovi tipki (M)">
+          Zvuk tipki
+        </button>
+        <button class="pill-btn win-only" id="btnMinimize" title="Minimiziraj" style="display: none">—</button>
+        <button class="pill-btn close-btn win-only" id="btnClose" title="Zatvori" style="display: none">✕</button>
+      </div>
+
+      <!-- Photorealistic Blender 3D Cassette Deck Canvas -->
+      <div class="deck-stage" id="deckStage">
+        <canvas id="deckCanvas" width="1600" height="700" aria-label="Kazetofon-K1 Stereo Cassette Deck"></canvas>
+        <div class="deck-tooltip" id="deckTooltip"></div>
+      </div>
+
+      <!-- Slide-out Smoked-Acrylic Vintage Control Rack -->
+      <section class="tape-rack" id="tapeRack" aria-label="Kontrolna ladica kazetofona">
+        <div class="rack-tabs-bar">
+          <div class="tab-group">
+            <button class="tab-btn active" data-tab="playlist" id="tabBtnPlaylist">Kazete i Playlista</button>
+            <button class="tab-btn" data-tab="eq" id="tabBtnEq">5-Band Ekvilajzer</button>
+            <button class="tab-btn rec-tab" data-tab="rec" id="tabBtnRec">● Snimanje (REC)</button>
+          </div>
+          <div class="rack-actions">
+            <button class="pill-btn" id="btnPrevTrack" title="Prethodna pjesma (Shift+←)">⏮</button>
+            <button class="pill-btn" id="btnNextTrack" title="Sljedeća pjesma (Shift+→)">⏭</button>
+            <button class="pill-btn" id="btnFlipSide" title="Okreni kazetu Strana A / Strana B (F)">Strana A ⇄ B</button>
+            <button class="pill-btn active" id="btnRepeatMode" title="Ponavljanje: ALL / ONE / OFF">Repeat: ALL</button>
+          </div>
+        </div>
+
+        <!-- TAB 1: PLAYLIST & SIDE A/B -->
+        <div class="rack-panel active" id="panelPlaylist">
+          <div class="rack-header">
+            <div class="now-playing-info">
+              <span class="format-badge" id="formatBadge">NO TAPE</span>
+              <button class="side-pill" id="sideBadgeBtn" title="Klikni za okretanje strane kazete">SIDE A</button>
+              <div class="track-meta">
+                <div class="track-title" id="trackTitle">Umetni kazetu — klikni Eject (⏏) ili povuci audio datoteku</div>
+                <div class="track-sub" id="trackSub">MP3 • FLAC • WAV • OGG • OPUS • AAC • M4A • WMA • AIFF • M3U • PLS</div>
+              </div>
+            </div>
+            <div class="rack-actions">
+              <button class="pill-btn" id="btnAddMore">+ Fajlovi</button>
+              <button class="pill-btn" id="btnLoadM3u" title="Učitaj .m3u / .m3u8 / .pls playlistu">Učitaj M3U</button>
+              <button class="pill-btn" id="btnSaveM3u" title="Spremi trenutni popis u .m3u8 playlistu">Spremi M3U8</button>
+            </div>
+          </div>
+
+          <div class="seek-row">
+            <span class="time-readout" id="timeCurrent">00:00</span>
+            <input type="range" class="seek-bar" id="seekBar" min="0" max="1000" value="0" />
+            <span class="time-readout right" id="timeDuration">00:00</span>
+          </div>
+
+          <ul class="playlist-list" id="playlistList">
+            <li class="playlist-empty">
+              Nema učitanih audio datoteka. Klikni <strong>+ Otvori Audio</strong>, pritisni <strong>EJECT (⏏)</strong> ili klikni <strong>Demo Kazeta</strong>.
+            </li>
+          </ul>
+        </div>
+
+        <!-- TAB 2: 5-BAND VINTAGE GRAPHIC EQUALIZER -->
+        <div class="rack-panel" id="panelEq">
+          <div class="eq-panel-body">
+            <div class="eq-sliders">
+              <div class="eq-band">
+                <span class="eq-db" id="eqVal0">0.0 dB</span>
+                <div class="eq-range-wrap"><input type="range" class="eq-slider" data-band="0" min="-12" max="12" step="0.5" value="0" /></div>
+                <span class="eq-freq">60 Hz</span>
+              </div>
+              <div class="eq-band">
+                <span class="eq-db" id="eqVal1">0.0 dB</span>
+                <div class="eq-range-wrap"><input type="range" class="eq-slider" data-band="1" min="-12" max="12" step="0.5" value="0" /></div>
+                <span class="eq-freq">250 Hz</span>
+              </div>
+              <div class="eq-band">
+                <span class="eq-db" id="eqVal2">0.0 dB</span>
+                <div class="eq-range-wrap"><input type="range" class="eq-slider" data-band="2" min="-12" max="12" step="0.5" value="0" /></div>
+                <span class="eq-freq">1 kHz</span>
+              </div>
+              <div class="eq-band">
+                <span class="eq-db" id="eqVal3">0.0 dB</span>
+                <div class="eq-range-wrap"><input type="range" class="eq-slider" data-band="3" min="-12" max="12" step="0.5" value="0" /></div>
+                <span class="eq-freq">4 kHz</span>
+              </div>
+              <div class="eq-band">
+                <span class="eq-db" id="eqVal4">0.0 dB</span>
+                <div class="eq-range-wrap"><input type="range" class="eq-slider" data-band="4" min="-12" max="12" step="0.5" value="0" /></div>
+                <span class="eq-freq">12 kHz</span>
+              </div>
+            </div>
+            <div class="eq-presets">
+              <button class="pill-btn eq-preset-btn active" data-preset="flat">Flat (0 dB)</button>
+              <button class="pill-btn eq-preset-btn" data-preset="warm">Warm Tape</button>
+              <button class="pill-btn eq-preset-btn" data-preset="rock">Rock</button>
+              <button class="pill-btn eq-preset-btn" data-preset="jazz">Jazz</button>
+              <button class="pill-btn eq-preset-btn" data-preset="bass">Bass Boost</button>
+              <button class="pill-btn eq-preset-btn" data-preset="vocal">Vocal</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 3: REC STUDIO & STEREO BALANCE -->
+        <div class="rack-panel" id="panelRec">
+          <div class="rec-panel-body">
+            <div class="rec-group">
+              <span class="rec-label">Izvor snimanja (REC)</span>
+              <div class="rec-controls-row">
+                <button class="pill-btn active" id="btnRecSrcMix">Tape Mix (EQ + Dolby)</button>
+                <button class="pill-btn" id="btnRecSrcMic">Mikrofon (MIC L/R)</button>
+              </div>
+            </div>
+
+            <div class="rec-group">
+              <span class="rec-label">Format datoteke</span>
+              <div class="rec-controls-row">
+                <button class="pill-btn active" id="btnRecFmtWav">WAV (16-bit)</button>
+                <button class="pill-btn" id="btnRecFmtMp3">MP3 (320 kbps)</button>
+              </div>
+            </div>
+
+            <div class="rec-group">
+              <span class="rec-label">Stereo Balans (L ← C → R)</span>
+              <div class="bal-slider-row">
+                <span class="eq-freq">L</span>
+                <input type="range" class="bal-slider" id="balanceSlider" min="-1" max="1" step="0.02" value="0" />
+                <span class="eq-freq">R</span>
+                <button class="pill-btn" id="btnBalanceCenter" title="Vrati balans u centar (C)">C</button>
+              </div>
+            </div>
+
+            <div class="rec-group">
+              <span class="rec-label">Kontrola snimanja</span>
+              <div class="rec-controls-row">
+                <button class="pill-btn" id="btnRecToggle">● Započni snimanje</button>
+                <span class="rec-timer" id="recTimer">00:00</span>
+              </div>
+            </div>
+
+            <div class="rec-status">
+              <span id="recStatusText">Pritisni REC tipku na kazetofonu ili klikni "Započni snimanje" za snimanje u WAV / MP3.</span>
+              <a class="rec-download-link" id="recDownloadLink" style="display: none" download>⬇ Preuzmi WAV snimku</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Hidden HTML5 file input for Browser mode -->
+      <input
+        type="file"
+        id="webFileInput"
+        multiple
+        accept="audio/*,.mp3,.flac,.wav,.ogg,.opus,.m4a,.aac,.wma,.aiff,.alac,.webm,.m3u,.m3u8,.pls"
+        style="display: none"
+      />
+    </div>
+
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>

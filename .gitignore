@@ -1,0 +1,14 @@
+# Build artifacts
+node_modules/
+dist/
+target/
+src-tauri/target/
+*.log
+
+# Blender backup files
+blender/*.blend1
+blender/*.blend2
+
+# OS clutter
+.DS_Store
+Thumbs.db

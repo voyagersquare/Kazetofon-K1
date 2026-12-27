@@ -1,0 +1,295 @@
+{
+  "width": 1600,
+  "height": 700,
+  "brand": "kazetofon",
+  "sprites": {
+    "power_on": {
+      "file": "power_on.png",
+      "x": 90,
+      "y": 158,
+      "w": 95,
+      "h": 105
+    },
+    "vu_lit": {
+      "file": "vu_lit.png",
+      "x": 950,
+      "y": 79,
+      "w": 512,
+      "h": 259
+    },
+    "key_eject_pressed": {
+      "file": "key_eject_pressed.png",
+      "x": 204,
+      "y": 499,
+      "w": 87,
+      "h": 80
+    },
+    "key_rew_pressed": {
+      "file": "key_rew_pressed.png",
+      "x": 281,
+      "y": 499,
+      "w": 87,
+      "h": 80
+    },
+    "key_stop_pressed": {
+      "file": "key_stop_pressed.png",
+      "x": 360,
+      "y": 499,
+      "w": 85,
+      "h": 80
+    },
+    "key_play_pressed": {
+      "file": "key_play_pressed.png",
+      "x": 438,
+      "y": 499,
+      "w": 84,
+      "h": 80
+    },
+    "key_ff_pressed": {
+      "file": "key_ff_pressed.png",
+      "x": 516,
+      "y": 499,
+      "w": 83,
+      "h": 80
+    },
+    "key_rec_pressed": {
+      "file": "key_rec_pressed.png",
+      "x": 594,
+      "y": 499,
+      "w": 72,
+      "h": 80
+    },
+    "key_pause_pressed": {
+      "file": "key_pause_pressed.png",
+      "x": 663,
+      "y": 499,
+      "w": 73,
+      "h": 80
+    },
+    "dolby_on": {
+      "file": "dolby_on.png",
+      "x": 886,
+      "y": 427,
+      "w": 62,
+      "h": 138
+    },
+    "tape_fecr": {
+      "file": "tape_fecr.png",
+      "x": 979,
+      "y": 397,
+      "w": 64,
+      "h": 160
+    },
+    "tape_cro2": {
+      "file": "tape_cro2.png",
+      "x": 979,
+      "y": 397,
+      "w": 64,
+      "h": 160
+    },
+    "counter_reset_pressed": {
+      "file": "counter_reset_pressed.png",
+      "x": 844,
+      "y": 126,
+      "w": 46,
+      "h": 45
+    },
+    "cassette_norm": {
+      "file": "cassette_norm.png",
+      "x": 295,
+      "y": 118,
+      "w": 365,
+      "h": 230
+    },
+    "cassette_fecr": {
+      "file": "cassette_fecr.png",
+      "x": 295,
+      "y": 118,
+      "w": 365,
+      "h": 230
+    },
+    "cassette_cro2": {
+      "file": "cassette_cro2.png",
+      "x": 295,
+      "y": 118,
+      "w": 365,
+      "h": 230
+    },
+    "door_open": {
+      "file": "door_open.png",
+      "x": 216,
+      "y": 73,
+      "w": 513,
+      "h": 382
+    },
+    "spindle_hub": {
+      "file": "spindle_hub.png",
+      "w": 128,
+      "h": 128
+    }
+  },
+  "controls": {
+    "power": {
+      "x": 90,
+      "y": 158,
+      "w": 95,
+      "h": 105
+    },
+    "key_eject": {
+      "x": 204,
+      "y": 499,
+      "w": 87,
+      "h": 80
+    },
+    "key_rew": {
+      "x": 281,
+      "y": 499,
+      "w": 87,
+      "h": 80
+    },
+    "key_stop": {
+      "x": 360,
+      "y": 499,
+      "w": 85,
+      "h": 80
+    },
+    "key_play": {
+      "x": 438,
+      "y": 499,
+      "w": 84,
+      "h": 80
+    },
+    "key_ff": {
+      "x": 516,
+      "y": 499,
+      "w": 83,
+      "h": 80
+    },
+    "key_rec": {
+      "x": 594,
+      "y": 499,
+      "w": 72,
+      "h": 80
+    },
+    "key_pause": {
+      "x": 663,
+      "y": 499,
+      "w": 73,
+      "h": 80
+    },
+    "dolby": {
+      "x": 886,
+      "y": 427,
+      "w": 62,
+      "h": 138
+    },
+    "tape_select": {
+      "x": 979,
+      "y": 397,
+      "w": 64,
+      "h": 160
+    },
+    "counter_reset": {
+      "x": 844,
+      "y": 126,
+      "w": 46,
+      "h": 45
+    },
+    "cassette_door": {
+      "x": 216,
+      "y": 73,
+      "w": 513,
+      "h": 382
+    },
+    "headphones": {
+      "x": 104,
+      "y": 460,
+      "w": 69,
+      "h": 58
+    },
+    "mic": {
+      "x": 1358,
+      "y": 452,
+      "w": 138,
+      "h": 58
+    }
+  },
+  "vu": {
+    "clip": {
+      "x": 956.1,
+      "y": 127.8,
+      "w": 493.8,
+      "h": 130.9
+    },
+    "left_pivot": {
+      "x": 1082.27,
+      "y": 287.38
+    },
+    "right_pivot": {
+      "x": 1324.46,
+      "y": 287.38
+    },
+    "needle_length": 123.14,
+    "min_deg": -39.0,
+    "zero_deg": 18.0,
+    "max_deg": 39.0
+  },
+  "counter": {
+    "x": 761,
+    "y": 153,
+    "w": 70,
+    "h": 34
+  },
+  "spindles": {
+    "left": {
+      "x": 422.87,
+      "y": 232.57
+    },
+    "right": {
+      "x": 572.52,
+      "y": 232.57
+    },
+    "radius": 30.63,
+    "cassette_window": {
+      "x": 381.2,
+      "y": 193.2,
+      "w": 229.0,
+      "h": 77.1
+    }
+  },
+  "knob": {
+    "x": 1097,
+    "y": 375,
+    "w": 217,
+    "h": 212,
+    "cx": 1205.5,
+    "cy": 481.0,
+    "frames": [
+      "knob/knob_00.png",
+      "knob/knob_01.png",
+      "knob/knob_02.png",
+      "knob/knob_03.png",
+      "knob/knob_04.png",
+      "knob/knob_05.png",
+      "knob/knob_06.png",
+      "knob/knob_07.png",
+      "knob/knob_08.png",
+      "knob/knob_09.png",
+      "knob/knob_10.png",
+      "knob/knob_11.png",
+      "knob/knob_12.png",
+      "knob/knob_13.png",
+      "knob/knob_14.png",
+      "knob/knob_15.png",
+      "knob/knob_16.png",
+      "knob/knob_17.png",
+      "knob/knob_18.png",
+      "knob/knob_19.png",
+      "knob/knob_20.png",
+      "knob/knob_21.png",
+      "knob/knob_22.png",
+      "knob/knob_23.png",
+      "knob/knob_24.png"
+    ]
+  }
+}
