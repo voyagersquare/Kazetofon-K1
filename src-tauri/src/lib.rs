@@ -2,11 +2,69 @@ use kazetofon_audio::{
     CassetteEngine, DeckStateSnapshot, RecordFormat, RecordSource, RepeatMode, TapeType,
     TrackMetadata,
 };
+use std::path::{Path, PathBuf};
 use std::sync::Arc;
-use tauri::State;
+use tauri::{Emitter, Manager, State};
 
 pub struct AppAudioState {
     pub engine: Arc<CassetteEngine>,
+}
+
+/// Extract valid existing file/folder/playlist paths from OS launch arguments (`argv`).
+/// Skips `argv[0]` (the executable itself) and any CLI `--flags`.
+fn extract_openable_paths(args: &[String], cwd: Option<&str>) -> Vec<String> {
+    let base_dir = cwd
+        .filter(|s| !s.trim().is_empty())
+        .map(PathBuf::from)
+        .or_else(|| std::env::current_dir().ok());
+
+    let mut resolved = Vec::new();
+    for raw in args.iter().skip(1) {
+        let trimmed = raw.trim().trim_matches('"');
+        if trimmed.is_empty() || trimmed.starts_with('-') {
+            continue;
+        }
+        let cleaned = trimmed
+            .strip_prefix("file:///")
+            .or_else(|| trimmed.strip_prefix("file://"))
+            .unwrap_or(trimmed);
+
+        let candidate = PathBuf::from(cleaned);
+        let full_path = if candidate.is_absolute() {
+            candidate
+        } else if let Some(ref dir) = base_dir {
+            dir.join(candidate)
+        } else {
+            candidate
+        };
+
+        if Path::new(&full_path).exists() {
+            resolved.push(full_path.to_string_lossy().to_string());
+        }
+    }
+    resolved
+}
+
+fn focus_main_window(app: &tauri::AppHandle) {
+    if let Some(win) = app.get_webview_window("main") {
+        let _ = win.unminimize();
+        let _ = win.show();
+        let _ = win.set_focus();
+    }
+}
+
+fn dispatch_external_paths(app: &tauri::AppHandle, paths: Vec<String>) {
+    if paths.is_empty() {
+        return;
+    }
+    let state = app.state::<AppAudioState>();
+    let engine = state.engine.clone();
+    let handle = app.clone();
+    std::thread::spawn(move || {
+        if let Ok(snapshot) = engine.open_external_paths(&paths) {
+            let _ = handle.emit("kazetofon://files-opened", snapshot);
+        }
+    });
 }
 
 #[tauri::command]
@@ -130,6 +188,14 @@ fn add_paths(state: State<'_, AppAudioState>, paths: Vec<String>) -> Vec<TrackMe
 }
 
 #[tauri::command]
+fn open_external_paths(
+    state: State<'_, AppAudioState>,
+    paths: Vec<String>,
+) -> Result<DeckStateSnapshot, String> {
+    state.engine.open_external_paths(&paths)
+}
+
+#[tauri::command]
 fn import_playlist(
     state: State<'_, AppAudioState>,
     path: String,
@@ -166,13 +232,75 @@ fn clear_playlist(state: State<'_, AppAudioState>) -> DeckStateSnapshot {
     state.engine.clear_playlist()
 }
 
+/// Open Windows 10/11 Default Apps Settings directly so user can pick Kazetofon-K1 as default player.
+#[tauri::command]
+fn open_default_apps_settings() -> Result<(), String> {
+    #[cfg(target_os = "windows")]
+    {
+        std::process::Command::new("cmd")
+            .args(["/C", "start", "", "ms-settings:defaultapps"])
+            .spawn()
+            .map_err(|e| format!("Ne mogu otvoriti Windows postavke: {e}"))?;
+        Ok(())
+    }
+    #[cfg(not(target_os = "windows"))]
+    {
+        Ok(())
+    }
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     let engine = Arc::new(CassetteEngine::new());
 
     tauri::Builder::default()
+        // Single-instance MUST be registered first so double-clicking another audio file
+        // forwards it directly to the already-running Kazetofon-K1 deck!
+        .plugin(tauri_plugin_single_instance::init(|app, args, cwd| {
+            focus_main_window(app);
+            let paths = extract_openable_paths(&args, Some(&cwd));
+            dispatch_external_paths(app, paths);
+        }))
         .plugin(tauri_plugin_dialog::init())
-        .manage(AppAudioState { engine })
+        .manage(AppAudioState {
+            engine: engine.clone(),
+        })
+        .setup(move |app| {
+            // Handle cold-launch double-clicked audio files passed via Windows shell argv!
+            let launch_args: Vec<String> = std::env::args().collect();
+            let launch_paths = extract_openable_paths(&launch_args, None);
+            if !launch_paths.is_empty() {
+                dispatch_external_paths(app.handle(), launch_paths);
+            }
+
+            // Handle native Windows OS drag-and-drop directly onto the cassette deck window
+            if let Some(main_win) = app.get_webview_window("main") {
+                let win_handle = app.handle().clone();
+                main_win.on_window_event(move |event| {
+                    if let tauri::WindowEvent::DragDrop(dd) = event {
+                        match dd {
+                            tauri::DragDropEvent::Enter { .. } => {
+                                let _ = win_handle.emit("kazetofon://drag-over", true);
+                            }
+                            tauri::DragDropEvent::Leave => {
+                                let _ = win_handle.emit("kazetofon://drag-over", false);
+                            }
+                            tauri::DragDropEvent::Drop { paths, .. } => {
+                                let _ = win_handle.emit("kazetofon://drag-over", false);
+                                let str_paths: Vec<String> = paths
+                                    .iter()
+                                    .map(|p| p.to_string_lossy().to_string())
+                                    .collect();
+                                dispatch_external_paths(&win_handle, str_paths);
+                            }
+                            _ => {}
+                        }
+                    }
+                });
+            }
+
+            Ok(())
+        })
         .invoke_handler(tauri::generate_handler![
             get_state,
             set_power,
@@ -197,11 +325,13 @@ pub fn run() {
             stop_recording,
             reset_counter,
             add_paths,
+            open_external_paths,
             import_playlist,
             export_playlist,
             load_track_at,
             load_file_direct,
             clear_playlist,
+            open_default_apps_settings,
         ])
         .run(tauri::generate_context!())
         .expect("error while running Kazetofon-K1");

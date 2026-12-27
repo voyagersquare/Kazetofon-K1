@@ -189,4 +189,45 @@ mod tests {
         let _ = std::fs::remove_file(&rec_wav);
         let _ = std::fs::remove_file(&saved);
     }
+
+    #[test]
+    fn test_open_external_paths_double_click_behavior() {
+        let Some(t1) = generate_test_file("dbl_1", "mp3", 440, &["-ac", "2", "-ar", "44100", "-b:a", "128k"]) else {
+            return;
+        };
+        let Some(t2) = generate_test_file("dbl_2", "flac", 554, &["-ac", "2", "-ar", "44100"]) else {
+            let _ = std::fs::remove_file(&t1);
+            return;
+        };
+
+        let engine = CassetteEngine::new_offline(44100.0);
+        // Simulate double-clicking t1 while deck is powered off
+        engine.set_power(false);
+        let s1 = engine
+            .open_external_paths(&[t1.display().to_string()])
+            .expect("cold double-click open failed");
+        assert!(s1.power, "Deck should automatically power on when opening a file");
+        assert_eq!(s1.transport, TransportState::Playing);
+        assert_eq!(s1.current_index, Some(0));
+        assert_eq!(s1.playlist.len(), 1);
+
+        // Simulate double-clicking t2 while app is already running
+        let s2 = engine
+            .open_external_paths(&[t2.display().to_string()])
+            .expect("warm double-click open failed");
+        assert_eq!(s2.transport, TransportState::Playing);
+        assert_eq!(s2.current_index, Some(1));
+        assert_eq!(s2.playlist.len(), 2);
+
+        // Double-clicking t1 again should reuse existing playlist entry (no duplicate)
+        let s3 = engine
+            .open_external_paths(&[t1.display().to_string()])
+            .expect("re-open existing file failed");
+        assert_eq!(s3.playlist.len(), 2);
+        assert_eq!(s3.current_index, Some(0));
+        assert_eq!(s3.transport, TransportState::Playing);
+
+        let _ = std::fs::remove_file(&t1);
+        let _ = std::fs::remove_file(&t2);
+    }
 }

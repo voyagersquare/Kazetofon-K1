@@ -39,6 +39,24 @@
       "icons/128x128@2x.png",
       "icons/icon.ico"
     ],
+    "fileAssociations": [
+      {
+        "name": "KazetofonK1.Audio",
+        "description": "Kazetofon-K1 Audio File",
+        "role": "Viewer",
+        "ext": [
+          "mp3", "flac", "wav", "ogg", "oga", "opus", "aac", "m4a", "wma",
+          "aiff", "aif", "alac", "ape", "wv", "mka", "ac3", "dts", "caf",
+          "amr", "mp2", "mp1"
+        ]
+      },
+      {
+        "name": "KazetofonK1.Playlist",
+        "description": "Kazetofon-K1 Audio Playlist",
+        "role": "Viewer",
+        "ext": ["m3u", "m3u8", "pls"]
+      }
+    ],
     "windows": {
       "webviewInstallMode": {
         "type": "embedBootstrapper"
@@ -46,7 +64,8 @@
       "nsis": {
         "installMode": "perMachine",
         "installerIcon": "icons/icon.ico",
-        "uninstallerIcon": "icons/icon.ico"
+        "uninstallerIcon": "icons/icon.ico",
+        "installerHooks": "nsis/hooks.nsh"
       }
     }
   }

@@ -303,7 +303,7 @@ async function bootstrap() {
     showTooltip("BALANCE: C (Centar)");
   });
 
-  // Native Windows frameless window controls (Tauri)
+  // Native Windows frameless window controls & OS file-open/drag-drop listeners (Tauri)
   let tauriWindow = null;
   if (inTauri) {
     try {
@@ -315,6 +315,33 @@ async function bootstrap() {
       }
       btnMinimize.addEventListener("click", () => tauriWindow?.minimize());
       btnClose.addEventListener("click", () => tauriWindow?.close());
+
+      const btnDefaultApp = document.getElementById("btnDefaultApp");
+      if (btnDefaultApp) {
+        btnDefaultApp.addEventListener("click", async () => {
+          mech.playToggleSnick();
+          if (audio.tauriInvoke) {
+            try {
+              await audio.tauriInvoke("open_default_apps_settings");
+            } catch (_) {}
+          }
+        });
+      }
+
+      const listenFn = window.__TAURI__?.event?.listen;
+      if (listenFn) {
+        listenFn("kazetofon://drag-over", (ev) => {
+          renderer.dragOver = Boolean(ev.payload);
+        });
+        listenFn("kazetofon://files-opened", (ev) => {
+          mech.playDoorEject(false);
+          mech.playPianoKey(true);
+          if (ev.payload) {
+            audio.state = ev.payload;
+            syncUi(audio.state);
+          }
+        });
+      }
     } catch (_) {}
   }
 

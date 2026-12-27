@@ -552,6 +552,63 @@ impl CassetteEngine {
         added
     }
 
+    /// Open one or more files/playlists/folders launched externally (Windows double-click,
+    /// "Open with", second-instance forwarding, or OS drag-and-drop). Powers on the deck,
+    /// appends any new tracks (reusing existing playlist entry if already queued), and
+    /// immediately loads and plays the first opened track.
+    pub fn open_external_paths(&self, paths: &[String]) -> Result<DeckStateSnapshot, String> {
+        let mut incoming: Vec<TrackMetadata> = Vec::new();
+        for p_str in paths {
+            let p = Path::new(p_str);
+            if p.is_file() && is_playlist_path(p) {
+                if let Ok(pl_tracks) = parse_playlist_file(p) {
+                    incoming.extend(pl_tracks);
+                }
+            } else if p.is_dir() {
+                if let Ok(entries) = std::fs::read_dir(p) {
+                    let mut files: Vec<_> = entries
+                        .filter_map(|e| e.ok().map(|x| x.path()))
+                        .filter(|fp| fp.is_file() && is_supported_audio_path(fp))
+                        .collect();
+                    files.sort();
+                    for fp in files {
+                        incoming.push(probe_metadata(&fp));
+                    }
+                }
+            } else if p.is_file() {
+                incoming.push(probe_metadata(p));
+            }
+        }
+
+        if incoming.is_empty() {
+            return Err("Nema valjanih audio datoteka za otvaranje.".to_string());
+        }
+
+        let target_index = {
+            let mut guard = self.shared.lock().map_err(|_| "lock poisoned")?;
+            guard.power = true;
+            guard.door_open = false;
+
+            let mut first_idx: Option<usize> = None;
+            for item in incoming {
+                if let Some(existing_pos) = guard.playlist.iter().position(|t| t.path == item.path) {
+                    if first_idx.is_none() {
+                        first_idx = Some(existing_pos);
+                    }
+                } else {
+                    let idx = guard.playlist.len();
+                    guard.playlist.push(item);
+                    if first_idx.is_none() {
+                        first_idx = Some(idx);
+                    }
+                }
+            }
+            first_idx.unwrap_or(0)
+        };
+
+        self.load_track_at(target_index, true)
+    }
+
     pub fn import_playlist(&self, path: &str, autoplay: bool) -> Result<DeckStateSnapshot, String> {
         let tracks = parse_playlist_file(Path::new(path))?;
         if tracks.is_empty() {
